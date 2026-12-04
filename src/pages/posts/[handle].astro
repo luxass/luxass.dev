@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { POST_DATE_FORMATTER } from "../../lib/utils";
+import ArrowLeft from "~icons/ph/arrow-left";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -39,6 +40,10 @@ export const prerender = true;
   publishedTime={publishedTime}
   modifiedTime={publishedTime}
 >
+  <a href="/posts" class="mb-4 inline-flex items-center gap-1 text-sm text-accent underline-offset-4 hover:underline">
+    <ArrowLeft aria-hidden="true" class="size-3.5" />
+    <span>Back to posts</span>
+  </a>
   <header class="mb-8 border-b border-card-border pb-6">
     <h1 class="text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
       {title}
