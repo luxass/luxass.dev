@@ -5,6 +5,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
+import { satteriLesetid } from "satteri-lesetid";
 import icons from "unplugin-icons/vite";
 import { satteriAsides } from "./src/markdown/asides";
 import { getCurrentDomain } from "./src/lib/domains";
@@ -38,7 +39,7 @@ export default defineConfig({
   prefetch: false,
   markdown: {
     processor: satteri({
-      mdastPlugins: [satteriAsides],
+      mdastPlugins: [satteriLesetid({ dataKey: "readingTime" }), satteriAsides],
       features: {
         directive: true,
       },

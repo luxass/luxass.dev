@@ -31,6 +31,7 @@
     "cf": "catalog:dev",
     "oxfmt": "catalog:linting",
     "oxlint": "catalog:linting",
+    "satteri-lesetid": "catalog:astro",
     "tailwindcss": "catalog:styling",
     "typescript": "catalog:dev",
     "unplugin-icons": "catalog:icons"
