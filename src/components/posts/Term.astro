@@ -3,10 +3,15 @@ interface Props {
   term: string;
   meaning: string;
   definition: string;
+  link?: {
+    href: string;
+    label: string;
+  };
 }
 
-const { term, meaning, definition } = Astro.props;
+const { term, meaning, definition, link } = Astro.props;
 const id = `term-${crypto.randomUUID()}`;
+const definitionId = `${id}-definition`;
 ---
 
 <span class="defined-term">
@@ -14,12 +19,13 @@ const id = `term-${crypto.randomUUID()}`;
     type="button"
     class="defined-term-trigger"
     aria-controls={id}
-    aria-describedby={id}
+    aria-describedby={definitionId}
     aria-expanded="false"
   >{term}</button>
-  <span id={id} class="defined-term-popup" role="tooltip" popover="auto">
+  <span id={id} class="defined-term-popup" role={link ? "group" : "tooltip"} aria-label={link ? meaning : undefined} popover="auto">
     <strong class="defined-term-meaning">{meaning}</strong>
-    <span><slot name="definition">{definition}</slot></span>
+    <span id={definitionId}><slot name="definition">{definition}</slot></span>
+    {link && <a class="defined-term-link" href={link.href}>{link.label}</a>}
   </span>
 </span>
 
@@ -61,6 +67,14 @@ const id = `term-${crypto.randomUUID()}`;
     margin-bottom: 0.3rem;
     color: var(--color-foreground);
     font-weight: 600;
+  }
+
+  .defined-term-link {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   @media print {
