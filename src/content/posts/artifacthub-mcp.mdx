@@ -22,13 +22,40 @@ The lookup matters more to me than the search. Once the assistant finds a chart,
 
 Here's a prompt to try:
 
-> Find prometheus-community/prometheus on Artifact Hub. Use the same chart version for every lookup. Read its default values and any available values schema, then write a values file that enables persistent storage for the Prometheus server. State the version and explain each setting. Do not deploy it.
+> Look up prometheus-community/prometheus version 31.0.2 on Artifact Hub. Read the default values and the values schema for that version. Write a values file that requests 20 GiB of persistent storage for the Prometheus server. Show which template uses the setting. Do not deploy the chart.
 
-This isn't a recorded demo. I'd want to see the assistant fetch the defaults and schema for that version before trusting its answer.
+I used `artifacthub-mcp` to fetch the defaults and schema for [chart version 31.0.2](https://artifacthub.io/packages/helm/prometheus-community/prometheus/31.0.2). The chart already enables persistent storage and requests `8Gi`, so the values file only needs to change the size:
 
-If a setting isn't clear from the defaults, the server can list the chart's templates and retrieve their source. That lets the assistant follow a value into the template that uses it, rather than guess what it does.
+```yaml
+server:
+  persistentVolume:
+    size: 20Gi
+```
 
-There's a limit to this. Reading a template isn't rendering it. Conditions, dependencies, and cluster capabilities can change the result. I'd still run `helm template` with the same chart version and my values file, then review the manifests before deploying. Even that doesn't prove the cluster will accept them.
+I also fetched `templates/pvc.yaml`. With the defaults, this template uses `server.persistentVolume.size` for the storage request in the PersistentVolumeClaim, the Kubernetes object that asks for storage.
+
+Save the example as `prometheus-values.yaml`. To render just that template without installing anything, run:
+
+```sh
+helm template demo prometheus \
+  --repo https://prometheus-community.github.io/helm-charts \
+  --version 31.0.2 \
+  -f prometheus-values.yaml \
+  --show-only templates/pvc.yaml
+```
+
+The rendered claim includes this storage request:
+
+```yaml
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: "20Gi"
+```
+
+That confirms that Helm used the new value. It does not prove that the cluster can provide the storage. Before deploying, I render the full chart without `--show-only` and review what Helm plans to create.
 
 ## Check upgrades too
 
