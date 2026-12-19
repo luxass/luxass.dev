@@ -1,19 +1,36 @@
 ---
 import { getCollection } from "astro:content";
-import ProjectListItem from "../components/projects/ProjectListItem.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { siteDomains } from "../lib/domains";
-import { POST_DATE_FORMATTER, sortPosts } from "../lib/utils";
+import { formatDownloads, POST_DATE_FORMATTER, sortPosts } from "../lib/utils";
 import { getProjectsWithStats } from "./projects.json.ts";
-import ArrowUpRight from "~icons/ph/arrow-up-right";
+import Envelope from "~icons/ph/envelope";
+import GithubLogo from "~icons/ph/github-logo";
+import LinkedinLogo from "~icons/ph/linkedin-logo";
+import XLogo from "~icons/ph/x-logo";
 
-const posts = sortPosts(await getCollection("posts", ({ data }) => !data.draft)).slice(0, 4);
-const selectedProjectSlugs = ["unplugin-yaml", "vitest-testdirs", "github-schema"];
+const posts = sortPosts(await getCollection("posts", ({ data }) => !data.draft));
+const recentPosts = posts.slice(0, 4);
+const profiles = [
+  { label: "GitHub", href: "https://github.com/luxass", icon: GithubLogo },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/lucasnrgaard", icon: LinkedinLogo },
+  { label: "X", href: "https://x.com/ssaxul", icon: XLogo },
+];
+const contacts = [...profiles, { label: "Email", href: "mailto:lucasnrgaard@gmail.com", icon: Envelope }];
 const projectsBySlug = new Map((await getProjectsWithStats()).map((project) => [project.slug, project]));
-const projects = selectedProjectSlugs.flatMap((slug) => {
+
+const selectedProjects = [
+  ["cmdi", "A command palette for React"],
+  ["unplugin-yaml", "Import YAML in Vite, Webpack, Rollup and esbuild"],
+  ["pi-charts", "Plot and inspect data without leaving Pi"],
+  ["vitest-testdirs", "Isolated test directories for Vitest"],
+].flatMap(([slug, summary]) => {
   const project = projectsBySlug.get(slug);
-  return project == null ? [] : [project];
+  if (!project) return [];
+  const downloads = project.stats?.kind === "npm-downloads" ? project.stats : undefined;
+  return [{ ...project, summary, downloads }];
 });
+
 const profilePageSchema = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
@@ -27,7 +44,7 @@ const profilePageSchema = {
     alternateName: "luxass",
     jobTitle: "Platform engineer",
     description: "Platform engineer working on internal tooling, CI/CD systems, and open-source developer tools.",
-    sameAs: ["https://github.com/luxass", "https://www.linkedin.com/in/lucasnrgaard"],
+    sameAs: profiles.map(({ href }) => href),
   },
 } as const;
 
@@ -51,72 +68,78 @@ Astro.response.headers.set("Cache-Control", "public, s-maxage=3600, stale-while-
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(profilePageSchema)} />
 
+  <img
+    src="/little-wizard.png"
+    alt=""
+    width="1500"
+    height="500"
+    class="mb-6 w-full rounded-sm [image-rendering:pixelated]"
+  />
+
   <section class="max-w-xl motion-reduce:animate-none animate-[reveal-up_520ms_ease-out_both]">
     <h1 class="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
       Lucas Nørgård
     </h1>
-    <p class="mt-2 text-sm text-foreground-muted">platform engineer · Aarhus, Denmark</p>
+    <p class="mt-2 text-sm text-foreground-muted">Platform engineer · Aarhus, Denmark</p>
     <p class="mt-4 max-w-xl text-sm leading-6 text-foreground">
-      i build internal tooling, CI/CD systems, and open-source developer tools. i care about making the path from code
-      to production easier to understand and maintain.
+      I work at KvalitetsIT, building internal tools and CI/CD pipelines. In my spare time,
+      I maintain open source projects and build things I find useful.
     </p>
-    <nav aria-label="Find out more" class="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-      <a href="/cv" class="group inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline">
-        <span>view cv</span>
-        <ArrowUpRight aria-hidden="true" class="link-arrow inline size-3.5 align-baseline text-foreground-muted" />
-      </a>
-      <a href="https://github.com/luxass" class="group inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline">
-        <span>github</span>
-        <ArrowUpRight aria-hidden="true" class="link-arrow inline size-3.5 align-baseline text-foreground-muted" />
-      </a>
-      <a
-        href="https://www.linkedin.com/in/lucasnrgaard"
-        class="group inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
-      >
-        <span>linkedin</span>
-        <ArrowUpRight aria-hidden="true" class="link-arrow inline size-3.5 align-baseline text-foreground-muted" />
-      </a>
-      <a href="mailto:lucasnrgaard@gmail.com" class="group inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline">
-        <span>email</span>
-      </a>
+    <nav aria-label="Contact and profiles" class="mt-4 -ml-1 flex gap-2 text-foreground-muted">
+      {contacts.map(({ label, href, icon: Icon }) => (
+        <a href={href} aria-label={label} class="group relative grid size-7 place-items-center rounded-sm hover:text-accent focus-visible:text-accent">
+          <Icon aria-hidden="true" class="size-5" />
+          <span aria-hidden="true" class="pointer-events-none absolute bottom-full left-0 mb-1 hidden rounded border border-card-border bg-card-bg px-2 py-1 text-xs text-foreground group-hover:block group-focus-visible:block">
+            {label}
+          </span>
+        </a>
+      ))}
     </nav>
   </section>
 
-  <section class="mt-8 border-t border-card-border pt-5 motion-reduce:animate-none animate-[reveal-up_520ms_ease-out_both_80ms]">
-    <div class="mb-2 flex items-baseline justify-between gap-4">
-      <h2 class="section-title">selected projects</h2>
-      <a href="/projects" class="group inline-flex items-center gap-1 text-sm text-accent underline-offset-4 hover:underline">
-        <span>all projects</span>
-        <ArrowUpRight aria-hidden="true" class="link-arrow inline size-3.5 align-baseline text-foreground-muted" />
-      </a>
+  <section class="mt-8 border-t border-card-border pt-5">
+    <div class="mb-2 flex items-baseline justify-between gap-3">
+      <h2 class="text-base font-semibold tracking-tight">selected projects</h2>
+      <span class="text-right text-xs text-foreground-muted">npm downloads · 30 days</span>
     </div>
-    <div class="divide-y divide-card-border">
-      {projects.map((project) => <ProjectListItem project={project} />)}
-    </div>
+    <ul class="divide-y divide-card-border">
+      {selectedProjects.map(({ title, href, summary, downloads }) => (
+        <li>
+          <a href={href} class="group grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1 py-3 sm:grid-cols-[8rem_1fr_4rem]">
+            <span class="font-medium group-hover:text-accent group-hover:underline underline-offset-4">{title}</span>
+            <span class="col-span-2 row-start-2 text-foreground-muted sm:col-span-1 sm:col-start-2 sm:row-start-1">{summary}</span>
+            <span
+              class="col-start-2 row-start-1 text-right text-xs tabular-nums text-foreground-muted sm:col-start-3"
+              title={downloads ? `${downloads.value.toLocaleString("en")} downloads${downloads.stale ? " (cached)" : ""}` : "Downloads unavailable"}
+            >
+              {downloads ? formatDownloads(downloads.value) : "—"}
+              {downloads?.stale && " · cached"}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="mt-2 inline-block text-accent underline-offset-4 hover:underline" href="/projects">All projects and contributions →</a>
   </section>
 
-  {
-    posts.length > 0 && (
-      <section class="mt-8 border-t border-card-border pt-5 motion-reduce:animate-none animate-[reveal-up_520ms_ease-out_both_80ms]">
-        <div class="mb-2 flex items-baseline justify-between gap-4">
-          <h2 class="section-title">writing</h2>
-          <a href="/posts" class="group inline-flex items-center gap-1 text-sm text-accent underline-offset-4 hover:underline">
-            <span>all posts</span>
-            <ArrowUpRight aria-hidden="true" class="link-arrow inline size-3.5 align-baseline text-foreground-muted" />
-          </a>
-        </div>
-
-        <div class="divide-y divide-card-border">
-          {posts.map(({ data, id }) => (
-            <a href={`/posts/${data.handle || id}`} class="group grid gap-1 rounded-sm py-2 sm:grid-cols-[105px_1fr] sm:items-baseline sm:gap-4">
-              <time datetime={data.date.toISOString()} class="text-xs text-foreground-muted">
+  {posts.length > 0 && (
+    <section class="mt-9 pb-8">
+      <h2 class="mb-2 text-base font-semibold tracking-tight">writing</h2>
+      <ul class="divide-y divide-card-border">
+        {recentPosts.map(({ data, id }) => (
+          <li>
+            <a href={`/posts/${data.handle || id}`} class="group flex flex-col gap-x-3 gap-y-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+              <span class="underline-offset-4 group-hover:text-accent group-hover:underline">{data.title}</span>
+              <time datetime={data.date.toISOString()} class="shrink-0 text-xs tabular-nums text-foreground-muted">
                 {POST_DATE_FORMATTER.format(data.date)}
               </time>
-              <span class="text-sm text-foreground group-hover:text-accent">{data.title}</span>
             </a>
-          ))}
-        </div>
-      </section>
-    )
-  }
+          </li>
+        ))}
+      </ul>
+      {posts.length > recentPosts.length && (
+        <a class="mt-2 inline-block text-accent underline-offset-4 hover:underline" href="/posts">All posts →</a>
+      )}
+    </section>
+  )}
 </BaseLayout>
