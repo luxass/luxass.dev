@@ -3,12 +3,12 @@
 @theme {
   --color-*: initial;
 
-  --color-background: #f3f7f6;
-  --color-foreground: #13201f;
-  --color-foreground-muted: #61706f;
+  --color-background: #f8f8fc;
+  --color-foreground: #1c1d32;
+  --color-foreground-muted: #595d76;
   --color-card-bg: #ffffff;
-  --color-card-border: #d2dddd;
-  --color-accent: #136f63;
+  --color-card-border: #dcddeb;
+  --color-accent: #5942ac;
 }
 
 @theme inline {
@@ -40,13 +40,13 @@
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-background: #101b1a;
-    --color-foreground: #e4eeec;
-    --color-foreground-muted: #a0b3af;
-    --color-card-bg: #182623;
-    --color-card-border: #344943;
-    --color-accent: #71d5bd;
-    --selection-foreground: #101b1a;
+    --color-background: #11121e;
+    --color-foreground: #eeedf8;
+    --color-foreground-muted: #b1b2c9;
+    --color-card-bg: #1b1d30;
+    --color-card-border: #303349;
+    --color-accent: #bdaaff;
+    --selection-foreground: #11121e;
     --callout-caution: #ff8e95;
     --callout-important: #c5a0ff;
     --callout-note: #79b8ff;
@@ -69,13 +69,13 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
       color-scheme: dark;
-      --color-background: #101b1a;
-      --color-foreground: #e4eeec;
-      --color-foreground-muted: #a0b3af;
-      --color-card-bg: #182623;
-      --color-card-border: #344943;
-      --color-accent: #71d5bd;
-      --selection-foreground: #101b1a;
+      --color-background: #11121e;
+      --color-foreground: #eeedf8;
+      --color-foreground-muted: #b1b2c9;
+      --color-card-bg: #1b1d30;
+      --color-card-border: #303349;
+      --color-accent: #bdaaff;
+      --selection-foreground: #11121e;
       --callout-caution: #ff8e95;
       --callout-important: #c5a0ff;
       --callout-note: #79b8ff;

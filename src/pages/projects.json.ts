@@ -1,4 +1,4 @@
-import { getProjectStats, sortByPresentation } from "../lib/project-stats.ts";
+import { getProjectStats, projectCacheControl, sortByPresentation } from "../lib/project-stats.ts";
 
 export const prerender = false;
 
@@ -36,6 +36,31 @@ export interface ProjectWithStats extends Project {
 
 export const projects = [
   {
+    slug: "cmdi",
+    title: "cmdi",
+    description: "A React command palette that lets each page register its own commands.",
+    href: "https://cmdi.luxass.dev",
+    type: "personal",
+    npmPackage: "@cmdi/core",
+    githubRepo: "luxass/cmdi",
+  },
+  {
+    slug: "pi-charts",
+    title: "Pi Charts",
+    description: "Plot and inspect data in your terminal without leaving Pi.",
+    href: "https://github.com/luxass/agent-extensions/tree/main/packages/pi/charts",
+    type: "personal",
+    npmPackage: "@luxass/pi-charts",
+  },
+  {
+    slug: "git-credential-github-app",
+    title: "git-credential-github-app",
+    description: "Use GitHub Apps for Git over HTTPS.",
+    href: "https://github.com/luxass/git-credential-github-app",
+    type: "personal",
+    githubRepo: "luxass/git-credential-github-app",
+  },
+  {
     slug: "unplugin-yaml",
     title: "unplugin-yaml",
     description: "Import YAML files in Vite, Webpack, Rollup, or esbuild, with TypeScript support.",
@@ -47,7 +72,7 @@ export const projects = [
   {
     slug: "vitest-testdirs",
     title: "vitest-testdirs",
-    description: "Give Vitest tests isolated directories and clean them up between runs.",
+    description: "Give each Vitest test its own temporary directory.",
     href: "https://github.com/luxass/vitest-testdirs",
     type: "personal",
     npmPackage: "vitest-testdirs",
@@ -90,6 +115,21 @@ export const projects = [
     githubRepo: "luxass/strip-json-comments",
   },
   {
+    slug: "ucdjs",
+    title: "UCD.js",
+    description: "Tools for working with the Unicode Character Database.",
+    href: "https://github.com/ucdjs/ucd",
+    type: "personal",
+    githubRepo: "ucdjs/ucd",
+  },
+  {
+    slug: "keycloak-config-operator",
+    title: "Keycloak Config Operator",
+    description: "Fixed how the operator picks up existing user profiles created by Keycloak.",
+    href: "https://github.com/Hostzero-GmbH/keycloak-config-operator/pull/104",
+    type: "contribution",
+  },
+  {
     slug: "hono-zod-openapi",
     title: "@hono/zod-openapi",
     description: "Small fixes around OpenAPI path handling.",
@@ -128,7 +168,7 @@ export async function GET() {
   return new Response(JSON.stringify({ projects: enrichedProjects, personalProjects, contributions }, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "public, s-maxage=3600, stale-while-revalidate=3600",
+      "cache-control": projectCacheControl(),
     },
   });
 }

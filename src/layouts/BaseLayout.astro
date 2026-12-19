@@ -48,7 +48,7 @@ const imageUrl = typeof image === "string" ? image : image.toString();
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f3f7f6" />
+    <meta name="theme-color" content="#f8f8fc" />
     <script is:inline>
       let preference = "system";
       try {
@@ -66,7 +66,7 @@ const imageUrl = typeof image === "string" ? image : image.toString();
       document.documentElement.dataset.themePreference = preference;
       document.documentElement.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]').content =
-        theme === "dark" ? "#101b1a" : "#f3f7f6";
+        theme === "dark" ? "#11121e" : "#f8f8fc";
     </script>
 
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />

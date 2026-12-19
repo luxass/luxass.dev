@@ -1,75 +1,63 @@
-<span class="theme-picker relative text-foreground-muted" data-theme-picker hidden>
-  <select
-    aria-label="Color theme"
-    data-theme-select
-    class="min-h-6 cursor-pointer appearance-none rounded-sm border border-card-border bg-card-bg py-0.5 pr-7 pl-2 text-xs text-foreground-muted hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-  >
-    <option value="system">system</option>
-    <option value="light">light</option>
-    <option value="dark">dark</option>
+---
+import Moon from "~icons/lucide/moon";
+import Sun from "~icons/lucide/sun";
+---
+
+<label class="theme-picker relative size-7 text-foreground-muted hover:text-accent focus-within:text-accent" hidden>
+  <span class="sr-only">Color theme</span>
+  <Moon class="moon size-4" aria-hidden="true" />
+  <Sun class="sun size-4" aria-hidden="true" />
+  <select class="absolute inset-0 size-full cursor-pointer opacity-0">
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
   </select>
-  <svg aria-hidden="true" class="pointer-events-none absolute top-1/2 right-2 size-3 -translate-y-1/2" viewBox="0 0 16 16" fill="none">
-    <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
-</span>
+</label>
 
 <style>
   .theme-picker:not([hidden]) {
-    display: inline-flex;
-    align-items: center;
+    display: grid;
+    place-items: center;
+  }
+  .theme-picker:has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    border-radius: 4px;
+  }
+  :global([data-theme="dark"]) .theme-picker :global(.sun),
+  :global([data-theme="light"]) .theme-picker :global(.moon) {
+    display: none;
   }
 </style>
 
 <script>
-  type ThemePreference = "system" | "light" | "dark";
-
-  function parsePreference(value: string | null | undefined): ThemePreference {
-    return value === "light" || value === "dark" ? value : "system";
-  }
-
   const root = document.documentElement;
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-  const select = document.querySelector<HTMLSelectElement>("[data-theme-select]");
-  const picker = document.querySelector<HTMLElement>("[data-theme-picker]");
+  const select = document.querySelector<HTMLSelectElement>(".theme-picker select")!;
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 
-  function updateTheme() {
-    const preference = parsePreference(root.dataset.themePreference);
+  function updateTheme(value: string | null | undefined) {
+    const preference = value === "light" || value === "dark" ? value : "system";
     const theme = preference === "system" ? (systemTheme.matches ? "dark" : "light") : preference;
+    root.dataset.themePreference = preference;
     root.dataset.theme = theme;
-    if (themeColor != null) {
-      themeColor.content = theme === "dark" ? "#101b1a" : "#f3f7f6";
-    }
-    if (select != null) {
-      select.value = preference;
-    }
+    select.value = preference;
+    select.title = `Color theme: ${preference}`;
+    if (themeColor) themeColor.content = theme === "dark" ? "#11121e" : "#f8f8fc";
   }
 
-  if (select != null && picker != null) {
-    updateTheme();
-    picker.hidden = false;
-    select.addEventListener("change", () => {
-      const preference = parsePreference(select.value);
-      root.dataset.themePreference = preference;
-      updateTheme();
-
-      try {
-        if (preference === "system") {
-          localStorage.removeItem("theme");
-        } else {
-          localStorage.setItem("theme", preference);
-        }
-      } catch {
-        // Keep the selection for this page when storage is unavailable.
-      }
-    });
-  }
-
-  systemTheme.addEventListener("change", updateTheme);
+  updateTheme(root.dataset.themePreference);
+  select.closest("label")!.hidden = false;
+  select.addEventListener("change", () => {
+    updateTheme(select.value);
+    try {
+      if (select.value === "system") localStorage.removeItem("theme");
+      else localStorage.setItem("theme", select.value);
+    } catch {
+      // Keep the selection for this page when storage is unavailable.
+    }
+  });
+  systemTheme.addEventListener("change", () => updateTheme(select.value));
   window.addEventListener("storage", (event) => {
-    if (event.key === "theme" || event.key === null) {
-      root.dataset.themePreference = parsePreference(event.newValue);
-      updateTheme();
-    }
+    if (event.key === "theme" || event.key === null) updateTheme(event.newValue);
   });
 </script>
