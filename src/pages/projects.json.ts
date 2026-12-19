@@ -1,4 +1,4 @@
-import { getProjectStats, sortByPresentation } from "../lib/project-stats.ts";
+import { getProjectStats, projectCacheControl, sortByPresentation } from "../lib/project-stats.ts";
 
 export const prerender = false;
 
@@ -168,7 +168,7 @@ export async function GET() {
   return new Response(JSON.stringify({ projects: enrichedProjects, personalProjects, contributions }, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "public, s-maxage=3600, stale-while-revalidate=3600",
+      "cache-control": projectCacheControl(),
     },
   });
 }
