@@ -9,8 +9,20 @@ interface NpmDownloads {
 
 type FetchedStat = ProjectStat & { fetchedAt: string };
 
-const CACHE_TTL = 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+function nextUtcMidnight(now: number) {
+  return new Date(now).setUTCHours(24, 0, 0, 0);
+}
+
+function secondsUntilMidnight(now = Date.now()) {
+  return Math.floor((nextUtcMidnight(now) - now) / 1000);
+}
+
+export function projectCacheControl() {
+  return `public, max-age=0, s-maxage=${Math.min(3600, secondsUntilMidnight())}, must-revalidate`;
+}
+
 const cache = new Map<string, { stat?: FetchedStat; refreshAt: number }>();
 const inFlight = new Map<string, Promise<FetchedStat | undefined>>();
 
@@ -18,10 +30,13 @@ async function fetchStat(project: Project): Promise<FetchedStat> {
   const url = project.npmPackage
     ? `https://api.npmjs.org/downloads/point/last-month/${encodeURIComponent(project.npmPackage)}`
     : `https://api.github.com/repos/${project.githubRepo}`;
-  const response = await fetch(url, {
+  // Cache successful upstream responses across Worker instances at the same edge location.
+  const options = {
     signal: AbortSignal.timeout(5000),
-    headers: { accept: "application/json" },
-  });
+    headers: { accept: "application/json", "user-agent": "luxass.dev" },
+    cf: { cacheEverything: true, cacheTtlByStatus: { "200": secondsUntilMidnight(), "201-599": -1 } },
+  };
+  const response = await fetch(url, options);
 
   if (!response.ok) {
     throw new Error(`Stats request failed: ${response.status}`);
@@ -69,7 +84,7 @@ export async function getProjectStats(project: Project): Promise<Partial<Project
     if (!pending) {
       pending = fetchStat(project)
         .then((fresh) => {
-          cache.set(key, { stat: fresh, refreshAt: Date.now() + CACHE_TTL });
+          cache.set(key, { stat: fresh, refreshAt: nextUtcMidnight(Date.parse(fresh.fetchedAt)) });
           return fresh;
         })
         .catch(() => {
@@ -87,7 +102,7 @@ export async function getProjectStats(project: Project): Promise<Partial<Project
     return {};
   }
 
-  const stats = { ...stat, stale: Date.now() - Date.parse(stat.fetchedAt) >= CACHE_TTL };
+  const stats = { ...stat, stale: Date.now() >= nextUtcMidnight(Date.parse(stat.fetchedAt)) };
   return stats.kind === "npm-downloads"
     ? { stats, downloads: stats.value, downloadsPeriod: stats.period }
     : { stats, stars: stats.value };
