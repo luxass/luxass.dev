@@ -7,9 +7,9 @@ strictDepBuilds: true
 blockExoticSubdeps: true
 
 overrides:
-  "@astrojs/cloudflare@15.0.0-beta.1>@cloudflare/vite-plugin": 2.0.0-beta.v.1
-  chokidar: 6.0.0
-  tinyclip: 1.0.3
+  "@astrojs/cloudflare@15.0.0-beta.1>@cloudflare/vite-plugin": 2.2.0
+  chokidar: 6.0.1
+  tinyclip: 1.0.4
 
 minimumReleaseAgeExclude:
   - "@astrojs/internal-helpers@0.13.0"
@@ -35,30 +35,30 @@ minimumReleaseAgeExclude:
 
 catalogs:
   astro:
-    "@astrojs/check": 0.9.10
-    "@astrojs/cloudflare": 15.0.0-beta.1
-    "@astrojs/markdown-satteri": 0.4.7
-    "@astrojs/mdx": 8.0.2
-    "@astrojs/sitemap": 3.7.4
-    astro: 7.4.7
+    "@astrojs/check": 0.9.12
+    "@astrojs/cloudflare": 15.0.0
+    "@astrojs/markdown-satteri": 0.5.0
+    "@astrojs/mdx": 8.2.0
+    "@astrojs/sitemap": 3.7.8
+    astro: 7.5.2
     satteri-lesetid: 0.2.0
 
   dev:
-    cf: 1.0.0-beta.18
+    cf: 1.2.0
     typescript: 6.0.3
 
   icons:
-    "@iconify-json/lucide": 1.2.137
+    "@iconify-json/lucide": 1.2.168
     "@iconify-json/ph": 1.2.2
-    unplugin-icons: 24.0.0
+    unplugin-icons: 24.0.1
 
   linting:
     oxfmt: 0.80.0
     oxlint: 1.95.0
 
   styling:
-    "@tailwindcss/vite": 4.3.3
-    tailwindcss: 4.3.3
+    "@tailwindcss/vite": 4.3.5
+    tailwindcss: 4.3.5
 
   types:
-    "@types/node": 26.6.3
+    "@types/node": 26.6.12
