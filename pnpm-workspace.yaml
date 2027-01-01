@@ -53,8 +53,8 @@ catalogs:
     unplugin-icons: 24.0.0
 
   linting:
-    oxfmt: 0.80.0
-    oxlint: 1.95.0
+    oxfmt: 0.84.0
+    oxlint: 1.99.0
 
   styling:
     "@tailwindcss/vite": 4.3.3
